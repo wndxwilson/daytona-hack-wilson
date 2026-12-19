@@ -4,6 +4,8 @@
 
 Doppel Café lets your AI twin find people worth meeting at an event while you stay focused on the conversation in front of you.
 
+**[Open the live Doppel Café demo](https://doppel-cafe-hackday.petiteoak2048.chatgpt.site/)**
+
 [GitHub repository](https://github.com/wndxwilson/daytona-hack-wilson) · [Sponsor products](#how-each-sponsor-is-used) · [Try the two-phone demo](#demo) · [Run locally](#start) · [Check the tests](#test) · [Read the design report](Doppel-Cafe.docx)
 
 ## What real-life problem does it solve?
@@ -31,24 +33,14 @@ While Wilson talks to another builder after the workshop, their twins compare no
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    Phones["Guest phones"] -->|Profiles and decisions| API["FastAPI café server"]
-    API -->|QR code and public activity| Screen["Projector"]
-    API <-->|Optional avatar request| GPU["Nosana GPU · ComfyUI"]
-    API <-->|Turns and evaluations| W["Daytona sandbox · Wilson"]
-    API <-->|Turns and evaluations| S["Daytona sandbox · Sarah"]
-    W <-->|Model calls| Q["Qwen Cloud · Qwen Plus"]
-    S <-->|Model calls| Q
-    API -->|Private recommendation per guest| Vote{"Both tap Let’s meet?"}
-    Vote -->|No, one passes| Stop["Introduction ends"]
-    Vote -->|Yes| Match["Meeting spot and private chat"]
-    Match -->|Both phones open| A["Shared Alook channel"]
-    Match -->|If a brief is available and both approve| Copy["Guest copies brief"]
-    Copy -.->|Guest pastes manually| A
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
+  <img src="docs/architecture.png" width="100%" alt="FastAPI pairs guests and runs each twin in a separate Daytona sandbox. Both twins call Qwen Plus. FastAPI updates the projector and requests optional Nosana avatars. Guests paste approved briefs into Alook.">
+</picture>
 
-The [café server](cafe.py) coordinates the conversation. Each twin gets its own guest’s profile and the conversation so far. The server sends each recommendation to the corresponding phone. While either guest is still deciding, the meeting spot stays hidden.
+The [café server](cafe.py) coordinates four turns between two [Python clients](agents.py). Each twin sees its guest’s profile and the conversation so far. After the exchange, each phone receives a private recommendation. The server reveals the meeting spot and opens private chat only when both guests agree to meet.
+
+[Standalone HTML diagram](docs/architecture.html)
 
 ## How each sponsor is used
 
