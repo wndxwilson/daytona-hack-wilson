@@ -1,12 +1,18 @@
 # Doppel Café
 
-**Keep talking to the person in front of you. Your AI twin can find someone else in the room worth meeting.**
+## One-line pitch
 
-Built for the **Daytona HackSprint · End of Year Hack 2026 at NUS**, Doppel Café lets you network in two places at once. Scan the event QR code, tell your twin what you’re building and who you’d like to meet, then get back to your conversation. Your twin talks to other attendees’ twins and suggests who to meet and why. When you both tap **Let’s meet**, your phones reveal a meeting spot and open a private chat.
+Doppel Café lets your AI twin find people worth meeting at an event while you stay focused on the conversation in front of you.
 
-[Try the two-phone demo](#demo) · [Run locally](#start) · [Check the tests](#test) · [Read the design report](Doppel-Cafe.docx)
+[GitHub repository](https://github.com/wndxwilson/daytona-hack-wilson) · [Sponsor products](#how-each-sponsor-is-used) · [Try the two-phone demo](#demo) · [Run locally](#start) · [Check the tests](#test) · [Read the design report](Doppel-Cafe.docx)
 
-## Why this matters
+## What real-life problem does it solve?
+
+At hackathons and networking events, time is short. You can spend an hour talking to people and still miss the teammate you need. Social anxiety can make it even harder to approach strangers.
+
+We built Doppel Café for the **Daytona HackSprint · End of Year Hack 2026 at NUS**. Scan the event QR code, tell your twin what you’re building and who you’d like to meet, then get back to your conversation. Your twin talks to other attendees’ twins and privately suggests who to meet and why. You both decide whether to meet.
+
+### Example
 
 It’s 2:30 PM at the Daytona HackSprint. Demos start at 4:30. Wilson came solo with a Python agent that runs tests in a Daytona sandbox. He needs someone to build a screen that shows the results. Across the room, Sarah builds React apps and is looking for a team with a working backend.
 
@@ -47,9 +53,9 @@ The [café server](cafe.py) coordinates the conversation. Each twin gets its own
 
 | Sponsor | Role in the demo | How to verify |
 | --- | --- | --- |
-| **Daytona** | Each guest gets an isolated sandbox that executes the Python client for their twin. The café schedules deletion when the session ends. | Join on two phones and compare sandbox IDs at the [host desk](#host-desk). See [sandbox provisioning and execution](agents.py). |
-| **Qwen Cloud** | Qwen Plus generates four alternating messages and two independent evaluations per guest pair. The second evaluation can also produce a project brief with a shared interest, suggested project and first step. | Compare the two phones after the exchange. See [prompts and response validation](agents.py). |
-| **Nosana** | With a Nosana-hosted ComfyUI endpoint configured, the café sends a 32×32 reference for GPU rendering. Guests preview the result before joining or use a built-in sprite. | [Try the sample avatar](#generate-a-cartoon-avatar) or inspect the [client](nosana/avatar.py) and [workflow](nosana/avatar.json). |
+| **Daytona** | Each guest’s AI twin runs its Python client in an isolated Daytona sandbox, so separate introductions can run in parallel. The café schedules deletion when the session ends. | Join on two phones and compare sandbox IDs at the [host desk](#host-desk). See [sandbox provisioning and execution](agents.py). |
+| **Qwen Cloud** | Qwen Plus writes four alternating messages per pair, then independently recommends whether to meet from each guest’s perspective. The second evaluation can also produce a project brief with a shared interest, suggested project and first step. | Compare the two phones after the exchange. See [prompts and response validation](agents.py). |
+| **Nosana** | With a Nosana-hosted ComfyUI endpoint configured, the café uses Nosana GPU compute to turn a 32×32 reference image into a personalized cartoon avatar. Guests preview the result before joining or use a built-in sprite. | [Try the sample avatar](#generate-a-cartoon-avatar) or inspect the [client](nosana/avatar.py) and [workflow](nosana/avatar.json). |
 | **Alook** | After matching, guests can separately approve sharing an optional brief. One guest copies it, opens Alook and pastes it into the shared channel. Everyone in that channel can read it. The café never posts automatically. | Check **Continue on Alook**, then **Approve sharing** on both phones to unlock **Copy brief** and **Open Alook**. See [handoff controls](web/join.js) and [approval tests](test_cafe.py). |
 
 ## Demo limits
@@ -66,7 +72,7 @@ uv pip install -r requirements.txt
 CAFE_LOCATION="By the projector" .venv/bin/python -m uvicorn cafe:app --host 0.0.0.0 --port 8137 --no-access-log --no-proxy-headers
 ```
 
-Open http://YOUR-LAN-IP:8137 on the projector. The QR uses the page origin unless CAFE_URL overrides it. On macOS try `ipconfig getifaddr en0`. Update CAFE_URL after changing networks. Use one server process. Restarting clears the room.
+Open `http://YOUR-LAN-IP:8137` on the projector, replacing `YOUR-LAN-IP` with the server’s LAN address. The QR uses the page origin unless CAFE_URL overrides it. On macOS try `ipconfig getifaddr en0`. Update CAFE_URL after changing networks. Use one server process. Restarting clears the room.
 
 ## Generate a cartoon avatar
 
