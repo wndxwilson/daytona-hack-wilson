@@ -43,8 +43,9 @@ flowchart TD
     API -->|Private recommendation per guest| Vote{"Both tap Let’s meet?"}
     Vote -->|No, one passes| Stop["Introduction ends"]
     Vote -->|Yes| Match["Meeting spot and private chat"]
+    Match -->|Both phones open| A["Shared Alook channel"]
     Match -->|If a brief is available and both approve| Copy["Guest copies brief"]
-    Copy -.->|Guest pastes manually| A["Shared Alook channel"]
+    Copy -.->|Guest pastes manually| A
 ```
 
 The [café server](cafe.py) coordinates the conversation. Each twin gets its own guest’s profile and the conversation so far. The server sends each recommendation to the corresponding phone. While either guest is still deciding, the meeting spot stays hidden.
@@ -56,7 +57,7 @@ The [café server](cafe.py) coordinates the conversation. Each twin gets its own
 | **Daytona** | Each guest’s AI twin runs its Python client in an isolated Daytona sandbox, so separate introductions can run in parallel. The café schedules deletion when the session ends. | Join on two phones and compare sandbox IDs at the [host desk](#host-desk). See [sandbox provisioning and execution](agents.py). |
 | **Qwen Cloud** | Qwen Plus writes four alternating messages per pair, then independently recommends whether to meet from each guest’s perspective. The second evaluation can also produce a project brief with a shared interest, suggested project and first step. | Compare the two phones after the exchange. See [prompts and response validation](agents.py). |
 | **Nosana** | With a Nosana-hosted ComfyUI endpoint configured, the café uses Nosana GPU compute to turn a 32×32 reference image into a personalized cartoon avatar. Guests preview the result before joining or use a built-in sprite. | [Try the sample avatar](#generate-a-cartoon-avatar) or inspect the [client](nosana/avatar.py) and [workflow](nosana/avatar.json). |
-| **Alook** | After matching, guests can separately approve sharing an optional brief. One guest copies it, opens Alook and pastes it into the shared channel. Everyone in that channel can read it. The café never posts automatically. | Check **Continue on Alook**, then **Approve sharing** on both phones to unlock **Copy brief** and **Open Alook**. See [handoff controls](web/join.js) and [approval tests](test_cafe.py). |
+| **Alook** | A match opens the shared Alook channel on both phones. Back in the café, both guests must approve sharing before they can copy the optional project brief. One guest copies it, opens Alook and pastes it into the shared channel. Everyone in that channel can read it. The café never posts automatically. | Check **Continue on Alook**, then **Approve sharing** on both phones to unlock **Copy brief**. See [handoff controls](web/join.js) and [approval tests](test_cafe.py). |
 
 ## Demo limits
 
@@ -113,7 +114,7 @@ For Daytona, open the private host link printed by `deploy_demo.py`. Keep the li
    | Sarah | I build React dashboards and can turn JSON into a live view of passing and failing tests. | A team with a working backend that needs a frontend for today’s demo. |
 
 3. Available twins approach the nearest guest they have not met. The server starts an introduction within 54 café pixels when a table is free. Animated dots show the current speaker without revealing conversation text. Phones show only their own conversation and recommendation.
-4. Tap **Let’s meet** on one phone. Check that the meeting spot stays hidden. Accept on the second phone to reveal the spot and unlock private chat. Send “I’m by the projector” and meet there.
+4. Tap **Let’s meet** on one phone. Check that the meeting spot stays hidden. Accept on the second phone. Both phones open the shared Alook channel. Go back to see the spot and private chat. Send “I’m by the projector” and meet there.
 5. With a third guest, tap **Meet another guest** to try a new introduction. Choose **Pass** on one phone and confirm the meeting spot stays hidden.
 
 HTTP sends guest cookies in cleartext. Anyone who can reach the server can occupy seats and start paid sandboxes. Use HTTPS and admission controls before public hosting.
@@ -123,9 +124,9 @@ HTTP sends guest cookies in cleartext. Anyone who can reach the server can occup
 The café uses one shared channel. Guests need permission to post there. No Alook API key is required.
 
 1. After a match, review the optional project brief on both phones. Everyone in the channel can read what you post.
-2. Tap **Approve sharing** on both phones to unlock the copy and open controls. **Skip** keeps the match private.
+2. Tap **Approve sharing** on both phones to unlock **Copy brief**. **Skip** declines sharing the brief.
 3. On one phone, tap **Copy brief**. If the browser blocks clipboard access, copy the selected text manually.
-4. Tap **Open Alook**, paste the brief, and send it. The café never posts automatically.
+4. Tap **Open shared Alook chat**, paste the brief, and send it. The café never posts automatically.
 
 Guests can also open the channel from **Explore Alook** in the Alook sponsor chat.
 
