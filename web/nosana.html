@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avatar test · Doppel Café</title>
+<link rel="stylesheet" href="/web/join.css">
+<style>
+main { max-width: 670px; margin: auto; padding: 6vh 18px; text-align: center }
+h1 { margin-bottom: 14px }
+section { display: flex; gap: 4%; margin: 26px 0 18px }
+figure { width: 48%; margin: 0 }
+canvas, #preview { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border: 3px solid var(--dark); box-shadow: 4px 4px var(--dark); background: var(--card) }
+img { width: 100%; image-rendering: pixelated }
+figcaption { margin-top: 15px; font: bold 16px var(--pixel) }
+button, a { color: var(--ink); background: var(--gold); border: 2px solid; padding: 12px 18px; font-weight: bold; border-radius: 6px; display: inline-block }
+button:hover { background: #ffdfaa }
+input { max-width: 100%; margin: 10px 0 }
+#reset { background: transparent; border: none; text-decoration: underline }
+#status { margin: 14px 0; font-weight: 600 }
+small { display: block; color: var(--muted); line-height: 1.6; margin: 12px auto; max-width: 48ch }
+</style>
+<main>
+<h1>Avatar test</h1>
+<p>Try the sample portrait or choose a synthetic face.</p>
+<section>
+<figure><canvas width="512" height="512" aria-label="Input portrait"></canvas><figcaption id="caption">Sample face</figcaption></figure>
+<figure><div id="preview"><span id="placeholder">No result yet</span><img hidden alt="Generated pixel avatar"></div><figcaption>Pixel avatar</figcaption></figure>
+</section>
+<input type="file" aria-label="Choose a synthetic portrait" accept="image/jpeg,image/png,image/webp">
+<button id="reset" hidden>Use sample</button>
+<small>Generate sends the center crop to ComfyUI on Nosana. Image retention is unverified. Avoid personal photos.</small>
+<button id="run" disabled>Generate avatar</button>
+<a hidden download="avatar.png">Save PNG</a>
+<p role="status" id="status"></p>
+</main>
+<script type="module">
+const get = selector => document.querySelector(selector);
+const canvas = get('canvas'), input = get('input'), run = get('#run'), reset = get('#reset');
+const status = get('#status'), result = get('img'), save = get('a'), placeholder = get('#placeholder');
+function clearResult() {
+  if (result.src) URL.revokeObjectURL(result.src);
+  result.hidden = save.hidden = true;
+  placeholder.hidden = false;
+  placeholder.textContent = 'No result yet';
+  status.textContent = '';
+}
+async function load() {
+  clearResult();
+  input.disabled = reset.disabled = run.disabled = true;
+  const file = input.files[0];
+  reset.hidden = !file;
+  const image = new Image();
+  image.src = file ? URL.createObjectURL(file) : '/nosana/sample.png';
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 512, 512);
+  try {
+    await image.decode();
+    const w = image.naturalWidth, h = image.naturalHeight, size = Math.min(w, h);
+    ctx.drawImage(image, (w-size)/2, (h-size)/2, size, size, 0, 0, 512, 512);
+    get('#caption').textContent = file ? 'Center crop' : 'Sample face';
+    run.disabled = false;
+  } catch {
+    status.textContent = 'Cannot read image. Choose a PNG or JPEG.';
+  } finally {
+    if (file) URL.revokeObjectURL(image.src);
+    input.disabled = reset.disabled = false;
+  }
+}
+input.onchange = load;
+reset.onclick = () => { input.value = ''; load(); };
+run.onclick = async () => {
+  clearResult();
+  input.disabled = reset.disabled = run.disabled = true;
+  placeholder.textContent = 'Generating…';
+  const start = performance.now();
+  try {
+    const body = await new Promise(resolve => canvas.toBlob(resolve));
+    const response = await fetch('/api/nosana', {method:'POST', body});
+    if (!response.ok) {
+      status.textContent = (await response.json()).detail;
+      return;
+    }
+    save.href = result.src = URL.createObjectURL(await response.blob());
+    await result.decode();
+    result.hidden = save.hidden = false;
+    placeholder.hidden = true;
+    status.textContent = 'Generated in ' + ((performance.now()-start)/1000).toFixed(1) + ' s';
+  } catch {
+    status.textContent = 'Could not load the result. Check the local server and retry.';
+  } finally {
+    placeholder.textContent = 'No result yet';
+    input.disabled = reset.disabled = run.disabled = false;
+  }
+};
+load();
+</script>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7ebd7">
+  <title>Join · Doppel Café</title>
+  <link rel="stylesheet" href="/web/join.css">
+  <script defer src="/web/chat.js"></script>
+  <script defer src="/web/avatar.js"></script>
+  <script defer src="/web/join.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <span class="cup" aria-hidden="true"></span>
+      <span>Doppel Café</span>
+    </header>
+
+    <main>
+      <section id="registration" hidden>
+        <div class="intro">
+          <h1>Take a seat.</h1>
+          <p>Give your AI twin a name, a face, and a reason to meet someone new.</p>
+        </div>
+
+        <form id="join-form">
+          <div class="profile-card">
+            <div class="portrait">
+              <canvas id="preview" width="96" height="112" aria-hidden="true"></canvas>
+            </div>
+            <div>
+              <small id="preview-label" class="eyebrow">On the café screen</small>
+              <strong id="preview-name">Your name</strong>
+              <p id="preview-help">Anyone with the link can see your name and avatar.</p>
+            </div>
+          </div>
+
+          <fieldset>
+            <legend>Choose your avatar style</legend>
+            <div class="avatar-picker" id="avatar-picker"></div>
+          </fieldset>
+
+          <details class="photo-avatar" id="photo-avatar">
+            <summary>Make a pixel avatar <span>Optional</span></summary>
+            <p>Choose a centered photo to preview your head. You can switch outfits without losing it.</p>
+            <label class="photo-opt-in"><input id="photo-opt-in" type="checkbox"> Prepare my photo on this device</label>
+            <div class="photo-actions">
+              <label class="photo-file primary">Take selfie<input id="avatar-camera" type="file" accept="image/*" capture="user" disabled></label>
+              <label class="photo-file secondary">Choose photo<input id="avatar-photo" type="file" accept="image/*" disabled></label>
+              <button class="secondary" id="avatar-sample" type="button">Try sample</button>
+            </div>
+            <div class="photo-review" id="avatar-reference-review" hidden>
+              <canvas id="avatar-reference" width="32" height="32" role="img" aria-label="Exact pixel reference to be sent"></canvas>
+              <p>This exact 32×32 image may still identify you. The café sends it to Nosana. Local HTTP is unencrypted. Nosana retention is unknown. Use the sample if unsure.</p>
+            </div>
+            <div class="photo-review" id="avatar-result" hidden>
+              <canvas id="avatar-generated" role="img" aria-label="Generated café avatar preview"></canvas>
+              <p>Your generated head. Select Use avatar to keep it.</p>
+            </div>
+            <p class="photo-status" id="avatar-status" role="status" hidden></p>
+            <div class="photo-actions">
+              <button class="primary" id="avatar-generate" type="button" hidden>Send to Nosana &amp; generate</button>
+              <button class="primary" id="avatar-use" type="button" hidden>Use avatar</button>
+              <button class="secondary" id="avatar-cancel" type="button" hidden>Cancel</button>
+              <button class="secondary" id="avatar-default" type="button" hidden>Use default avatar</button>
+            </div>
+          </details>
+
+          <div class="fields">
+            <label for="name">Display name</label>
+            <input id="name" name="name" maxlength="24" autocomplete="given-name" placeholder="e.g. Sarah" required>
+
+            <label for="bio">What are you building or interested in?</label>
+            <textarea id="bio" name="bio" maxlength="240" rows="2" placeholder="e.g. Computer vision for manufacturing" required></textarea>
+
+            <label for="goal">Who would you like to meet?</label>
+            <textarea id="goal" name="goal" maxlength="240" rows="2" placeholder="e.g. Someone building a robotic workcell" required></textarea>
+          </div>
+
+          <p>Qwen processes your profile and AI chat messages through Daytona. Your twin may share profile details with a match. Leave out sensitive information.</p>
+          <p class="error" id="join-error" role="status" hidden></p>
+          <button class="primary" id="enter" type="submit">Enter Café</button>
+        </form>
+      </section>
+
+      <section id="session" hidden>
+        <div class="status-card">
+          <div class="status-meta">
+            <span class="eyebrow" id="status-label"></span>
+            <span class="lamp" aria-hidden="true"></span>
+          </div>
+          <div class="twins" id="twins" hidden></div>
+          <div class="status-copy" aria-live="polite" aria-atomic="true">
+            <h1 id="status-title"></h1>
+            <p id="status-detail"></p>
+          </div>
+        </div>
+
+        <section id="coffee" class="recommendation" hidden>
+          <h2>Grab a coffee with AI</h2>
+          <p>Choose a sponsor AI. Your twin starts the conversation, then you can ask questions or request a human introduction.</p>
+          <div id="companies" class="actions"></div>
+          <p id="coffee-error" class="error" role="status" hidden></p>
+        </section>
+
+        <section class="recommendation" id="recommendation" hidden aria-labelledby="recommendation-title">
+          <p class="eyebrow">Your private recommendation</p>
+          <h2 id="recommendation-title"></h2>
+          <p id="reason"></p>
+          <div class="starter" id="starter" hidden>
+            <p class="eyebrow">Try asking</p>
+            <p id="opener"></p>
+          </div>
+          <div class="actions" id="actions">
+            <button class="primary" id="accept" type="button">Let’s meet</button>
+            <button class="secondary" id="pass" type="button">Pass</button>
+          </div>
+          <p class="error" id="decision-error" role="status" hidden></p>
+        </section>
+
+        <div id="direct"></div>
+        <section class="recommendation" id="handoff" hidden aria-labelledby="handoff-title">
+          <p class="eyebrow">Optional project brief</p>
+          <h2 id="handoff-title">Continue on Alook</h2>
+          <p id="brief" class="starter"></p>
+          <p class="chat-hint" id="brief-audience">Everyone in the shared Alook channel can read what you post. The café never posts to Alook for you.</p>
+          <p id="brief-status" role="status"></p>
+          <div class="actions" id="brief-actions" hidden>
+            <button class="primary" id="approve-brief" type="button">Approve sharing</button>
+            <button class="secondary" id="skip-brief" type="button">Skip</button>
+          </div>
+          <div class="actions" id="brief-export" hidden>
+            <button class="primary" id="copy-brief" type="button">Copy brief</button>
+            <a class="secondary" id="open-alook" target="_blank" rel="noopener noreferrer">Open Alook</a>
+          </div>
+          <p id="brief-feedback" role="status" hidden></p>
+        </section>
+        <section id="visits" class="conversation" hidden>
+          <h2 class="eyebrow">Sponsor chats</h2>
+          <p class="chat-hint">Return anytime during this visit. AI replies are simulated. Only messages to the café host reach a person.</p>
+          <div id="threads"></div>
+        </section>
+        <button id="next" class="primary" type="button" hidden>Meet another guest</button>
+
+        <section class="conversation" id="conversation" hidden aria-labelledby="exchange-title">
+          <h2 class="eyebrow" id="exchange-title">Twin conversation</h2>
+          <ol id="messages" role="log" aria-labelledby="exchange-title"></ol>
+        </section>
+      </section>
+
+      <p class="connection" id="connection" role="status">Connecting to the café…</p>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+.shell { width: min(100% - 36px, 720px); }
+#sign-out { margin-left: auto; font: 700 .85rem system-ui, sans-serif; }
+#sign-in { max-width: 360px; }
+#sign-in .primary { margin-top: 12px; }
+
+.overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 18px;
+  padding: 17px 19px;
+  border-radius: 9px;
+  color: var(--card);
+  background: var(--dark);
+  box-shadow: 0 3px #271712;
+}
+.overview .eyebrow { color: var(--gold); }
+.count { margin-top: 4px; font: 2.15rem var(--display); }
+#cleanup { grid-column: 1 / -1; font-size: .88rem; color: var(--gold); }
+.roster-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 22px 0 10px; }
+.roster-heading h2 { font-size: 1.8rem; }
+.empty { color: var(--muted); }
+#guests { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.guest {
+  display: grid;
+  grid-template-columns: 55px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.guest .portrait { min-height: 59px; }
+.guest .portrait canvas { height: 50px; }
+.guest h3 { margin: 0 0 2px; font: 1.3rem var(--display); overflow-wrap: anywhere; }
+.guest .eyebrow { color: var(--accent); }
+.sandbox, .expiry { color: var(--muted); font: .8rem/1.45 var(--pixel); overflow-wrap: anywhere; }
+.sandbox { margin-top: 4px; }
+.guest-actions { display: grid; justify-items: end; gap: 4px; }
+.guest-actions button { font-size: .82rem; padding-inline: 10px; }
+
+@media (max-width: 465px) {
+  .guest { grid-template-columns: 55px minmax(0, 1fr); }
+  .guest-actions { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7ebd7">
+  <title>Host desk · Doppel Café</title>
+  <link rel="stylesheet" href="/web/join.css">
+  <link rel="stylesheet" href="/web/admin.css">
+  <script defer src="/web/chat.js"></script>
+  <script defer src="/web/avatar.js"></script>
+  <script defer src="/web/admin.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <span class="cup" aria-hidden="true"></span>
+      <span>Doppel Café</span>
+      <button class="secondary" id="sign-out" type="button" hidden>Sign out</button>
+    </header>
+
+    <main>
+      <div class="intro">
+        <h1>Host desk</h1>
+      </div>
+
+      <form id="sign-in" method="post">
+        <div class="fields">
+          <label for="host-key">Host key</label>
+          <input id="host-key" type="password" autocomplete="off" required>
+        </div>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+
+      <section id="dashboard" hidden aria-labelledby="roster-title">
+        <div class="overview">
+          <div>
+            <p class="eyebrow">Guest seats</p>
+            <p class="count" id="guest-count"></p>
+          </div>
+          <div>
+            <p class="eyebrow">Active sandboxes</p>
+            <p class="count" id="sandbox-count"></p>
+          </div>
+          <p id="cleanup" hidden></p>
+        </div>
+        <p class="connection" id="connection" role="status" hidden></p>
+        <section id="inbox" aria-label="Guest requests"></section>
+        <div class="roster-heading">
+          <h2 id="roster-title">Guests</h2>
+          <button class="secondary" id="reset" type="button">Reset café</button>
+        </div>
+        <p class="empty" id="empty" hidden>No guests in the café.</p>
+        <ul id="guests"></ul>
+      </section>
+
+      <p class="error" id="admin-message" role="status" hidden></p>
+    </main>
+  </div>
+
+  <template id="guest-row">
+    <li class="guest">
+      <div class="portrait"><canvas aria-hidden="true"></canvas></div>
+      <div class="guest-info">
+        <h3></h3>
+        <p class="eyebrow"></p>
+        <p class="sandbox"></p>
+      </div>
+      <div class="guest-actions">
+        <p class="expiry"></p>
+        <button class="secondary" type="button">Remove guest</button>
+      </div>
+    </li>
+  </template>
+</body>
+</html>

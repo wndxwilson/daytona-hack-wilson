@@ -1,0 +1,215 @@
+:root {
+  color-scheme: dark;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  color: #fce5b7;
+  background: #1c1118;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-height: 100svh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.cafe {
+  position: relative;
+  width: min(100vw, 177.7778svh);
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #67423d;
+}
+
+canvas { image-rendering: pixelated; }
+
+#room {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.brand {
+  position: absolute;
+  top: 9.4%;
+  left: 5.25%;
+  text-shadow: 0 2px #301825;
+}
+
+h1 { margin: 0; line-height: 0; }
+
+#wordmark { width: 15cqw; height: auto; }
+
+.brand p {
+  margin: .35cqw 0 0;
+  color: #edba91;
+  font-size: 1.06cqw;
+  letter-spacing: .04em;
+}
+
+.join {
+  position: absolute;
+  top: 6.65%;
+  right: 4%;
+  display: grid;
+  justify-items: center;
+  gap: .55cqw;
+  width: 12.2cqw;
+  padding: .85cqw .6cqw .7cqw;
+  border: 2px solid #c18466;
+  background: #382333;
+  color: #fce5b7;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: .35cqw .35cqw #2a1925, inset 0 0 0 2px #593941;
+  font-size: .73cqw;
+}
+
+.join:focus-visible { outline: .25cqw solid #fff0ca; outline-offset: .35cqw; }
+.join:hover { background: #543642; }
+
+.join-title { font-size: 1cqw; font-weight: 800; }
+
+.join img {
+  display: block;
+  width: 10.3cqw;
+  height: auto;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  background: #fff;
+}
+
+.room-status {
+  position: absolute;
+  inset: auto 3.25% 4% 3.25%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 3.2cqw;
+  gap: 1cqw;
+  padding: .55cqw 1cqw;
+  border: 1px solid #a56b54;
+  box-shadow: 0 .25cqw #2f1a24, inset 0 0 0 2px #422633;
+  background: #301e2a;
+  font-size: 1.05cqw;
+  z-index: 2;
+}
+
+.status { display: flex; gap: .65cqw; align-items: center; }
+
+.status i {
+  display: block;
+  width: .5cqw;
+  height: .5cqw;
+  background: #f7b267;
+  box-shadow: 0 0 .55cqw #f69b58;
+}
+
+#occupancy { color: #eab08a; }
+
+#guests, #names {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+#names { z-index: 2; }
+
+.seat {
+  position: absolute;
+  width: 7cqw;
+  transform: translateX(-50%);
+}
+
+.seat.roaming::after {
+  content: "";
+  position: absolute;
+  bottom: -.25cqw;
+  left: 15%;
+  width: 70%;
+  height: .9cqw;
+  border-radius: 50%;
+  background: #30182566;
+  z-index: -1;
+}
+
+.guest-name {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 13cqw;
+  height: 2.08cqw;
+  padding: 0 .65cqw;
+  border: 1px solid #b57d5c;
+  background: #34212e;
+  box-shadow: 0 .25cqw #2a1925;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.22cqw;
+  line-height: 1.85cqw;
+}
+
+.avatar {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 7.3cqw;
+  height: auto;
+  transform: translateX(-50%);
+}
+
+.guest-name.speaking {
+  color: #35202a;
+  background: #f9c786;
+  border-color: #ffe5aa;
+  overflow: visible;
+  max-width: none;
+  z-index: 3;
+}
+.guest-name.speaking::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + .85cqw);
+  transform: translateX(-50%);
+  width: 5.2cqw;
+  height: 2.25cqw;
+  background: #fff4d8;
+  border: .18cqw solid #34212e;
+  box-shadow: 0 .22cqw #34212e;
+  border-radius: .6cqw;
+}
+.guest-name.speaking::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - .24cqw);
+  bottom: calc(100% + 1.83cqw);
+  width: .5cqw;
+  height: .5cqw;
+  background: #633746;
+  box-shadow: -1.12cqw 0 #633746, 1.12cqw 0 #633746;
+  animation: chatter .9s steps(3) infinite;
+}
+@keyframes chatter {
+  0% { box-shadow: -1.12cqw -.35cqw #633746, 1.12cqw 0 #633746; }
+  33% { transform: translateY(-.35cqw); box-shadow: -1.12cqw .35cqw #633746, 1.12cqw .35cqw #633746; }
+  66% { transform: none; box-shadow: -1.12cqw 0 #633746, 1.12cqw -.35cqw #633746; }
+}
+
+.seat.speaking .avatar { animation: talk .8s steps(1, end) infinite; }
+
+@keyframes talk {
+  25%, 75% { transform: translate(-50%, -.5cqw); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seat .avatar, .seat.speaking .avatar, .guest-name.speaking::after { animation: none; }
+}
+
+.guest-name.company:not(.speaking) { color: #ffe1ac; border-color: #efb874; background: #384b48; }
