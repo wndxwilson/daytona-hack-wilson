@@ -1,7 +1,5 @@
 .shell { width: min(100% - 36px, 720px); }
 #sign-out { margin-left: auto; font: 700 .85rem system-ui, sans-serif; }
-#sign-in { max-width: 360px; }
-#sign-in .primary { margin-top: 12px; }
 
 .overview {
   display: grid;

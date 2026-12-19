@@ -12,7 +12,7 @@
         "1",
         1
       ],
-      "text": "(pixel art:1.35), smiling person, portrait icon, cel shading, manga illustration, clean bold black outlines, flat colors"
+      "text": "(stylized 2D cartoon portrait:1.35), close-up of one friendly smiling face, centered, looking at viewer, expressive symmetrical eyes, rounded features, bold smooth outlines, flat vibrant colors, simple cel shading, plain pastel background"
     }
   },
   "3": {
@@ -22,7 +22,7 @@
         "1",
         1
       ],
-      "text": "clown, makeup, mask, horror, text, blurry, deformed, ugly, photo, realistic, 3d"
+      "text": "photograph, photorealistic, skin texture, 3d render, pixel art, pixelated, blurry, deformed, clown, makeup, mask, horror, text, watermark, multiple faces"
     }
   },
   "4": {
@@ -52,10 +52,10 @@
       ],
       "seed": 42,
       "steps": 15,
-      "cfg": 6,
+      "cfg": 7,
       "sampler_name": "euler",
       "scheduler": "normal",
-      "denoise": 0.65
+      "denoise": 0.69
     }
   },
   "6": {
@@ -75,7 +75,7 @@
     "class_type": "PreviewImage",
     "inputs": {
       "images": [
-        "11",
+        "6",
         0
       ]
     }
@@ -104,32 +104,6 @@
         "1",
         2
       ]
-    }
-  },
-  "10": {
-    "class_type": "ImageScale",
-    "inputs": {
-      "image": [
-        "6",
-        0
-      ],
-      "upscale_method": "area",
-      "width": 64,
-      "height": 64,
-      "crop": "disabled"
-    }
-  },
-  "11": {
-    "class_type": "ImageScale",
-    "inputs": {
-      "image": [
-        "10",
-        0
-      ],
-      "upscale_method": "nearest-exact",
-      "width": 512,
-      "height": 512,
-      "crop": "disabled"
     }
   }
 }

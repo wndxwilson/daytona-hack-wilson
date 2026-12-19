@@ -74,7 +74,7 @@
       ctx.rect(9, 5, 14, 16);
       ctx.rect(7, 8, 18, 10);
       ctx.clip();
-      ctx.imageSmoothingEnabled = false;
+      ctx.imageSmoothingEnabled = true;
       if (facing < 0) {
         ctx.translate(32, 0);
         ctx.scale(-1, 1);

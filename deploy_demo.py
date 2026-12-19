@@ -1,5 +1,6 @@
 """Run .venv/bin/python deploy_demo.py to publish a new four-hour café."""
 import io
+import secrets
 import tarfile
 import time
 from pathlib import Path
@@ -33,11 +34,10 @@ fi
 
 
 def credentials():
-    env = {}
+    env = {"CAFE_RESET_KEY": secrets.token_hex(32), "CAFE_REMOTE_ADMIN": "1"}
     for path, keys in (
         ("daytona/.env", ("DAYTONA_API_KEY",)),
         ("qwen/.env", ("DASHSCOPE_API_KEY", "DASHSCOPE_WORKSPACE_ID")),
-        (".env", ("CAFE_RESET_KEY",)),
     ):
         values = dotenv_values(ROOT / path)
         for key in keys:
@@ -98,6 +98,7 @@ def main():
             stage = "verify"
             verify(sandbox, url)
             sandbox.refresh_data()
+            print(f"Private host link (do not share): {url}/admin#{env['CAFE_RESET_KEY']}")
             print(f"id={sandbox.id}\nurl={url}\ntimeout_at={sandbox.lifecycle_policy.timeout_at}")
         except BaseException as error:
             try:

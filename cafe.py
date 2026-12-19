@@ -642,12 +642,22 @@ async def next_guest(request: Request):
 
 
 def local_host(request):
-    if request.url.scheme != "https" and request.client.host not in ("127.0.0.1", "::1"):
+    if (request.client and request.client.host in ("127.0.0.1", "::1")
+            and request.url.hostname in ("localhost", "127.0.0.1", "::1")
+            and not os.getenv("CAFE_REMOTE_ADMIN")):
+        return True
+    if request.url.scheme != "https":
         raise HTTPException(403, "Open admin on localhost or HTTPS.")
 
 
 def authorize(request):
-    local_host(request)
+    if local_host(request):
+        origin = request.headers.get("origin")
+        if origin and origin != f"{request.url.scheme}://{request.url.netloc}":
+            raise HTTPException(403, "Open admin on this server.")
+        if request.method == "GET" or request.headers.get("x-cafe-host") == "local":
+            return
+        raise HTTPException(403, "Use the host desk.")
     if not host_key or not secrets.compare_digest(
         request.headers.get("x-cafe-host", request.headers.get("authorization", "")).encode(), f"Bearer {host_key}".encode()
     ):

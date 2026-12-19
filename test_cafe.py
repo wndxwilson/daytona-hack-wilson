@@ -76,7 +76,23 @@ class CafeTests(unittest.IsolatedAsyncioTestCase):
     async def admin(self):
         return (await self.host.get("/api/admin", headers=self.auth)).json()
 
+    async def test_local_desk_needs_no_password(self):
+        transport = httpx.ASGITransport(app=cafe.app)
+        with patch.object(cafe, "host_key", None):
+            async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1:8137") as desk:
+                page = await desk.get("/admin")
+                self.assertEqual(page.status_code, 200)
+                self.assertNotIn("host-key", page.text)
+                self.assertEqual((await desk.get("/api/admin")).status_code, 200)
+                self.assertEqual((await desk.post("/api/reset")).status_code, 403)
+                headers = {"X-Cafe-Host": "local", "Origin": "http://127.0.0.1:8137"}
+                self.assertEqual((await desk.post("/api/reset", headers=headers)).status_code, 200)
+                headers["Origin"] = "http://localhost:9999"
+                self.assertEqual((await desk.post("/api/reset", headers=headers)).status_code, 403)
+                self.assertEqual((await desk.get("/api/admin", headers={"Host": "other.test"})).status_code, 403)
+
     async def test_host_header_through_preview(self):
+        self.assertEqual((await self.host.get("/api/admin", headers={"X-Cafe-Host": "local"})).status_code, 403)
         for key, status in [("invalid", 403), ("host", 200)]:
             response = await self.host.get("/api/admin", headers={"X-Cafe-Host": "Bearer " + key})
             self.assertEqual(response.status_code, status)

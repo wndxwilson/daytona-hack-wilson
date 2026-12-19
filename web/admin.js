@@ -1,5 +1,3 @@
-const signIn = document.querySelector('#sign-in');
-const hostKey = document.querySelector('#host-key');
 const signOut = document.querySelector('#sign-out');
 const dashboard = document.querySelector('#dashboard');
 const message = document.querySelector('#admin-message');
@@ -10,7 +8,11 @@ const guestRow = document.querySelector('#guest-row');
 const rows = new Map();
 const inbox = document.querySelector("#inbox");
 const requests = new Map();
-let session;
+let session = { auth: "local", controller: new AbortController() };
+if (location.protocol === "https:" && location.hash) {
+  session.auth = "Bearer " + location.hash.slice(1);
+  history.replaceState(null, "", location.pathname);
+}
 
 function showMessage(text) {
   message.textContent = text;
@@ -19,14 +21,10 @@ function showMessage(text) {
 
 function logOut(text = '') {
   if (session) {
-    session.key = '';
+    session.auth = '';
     session.controller.abort();
   }
   session = undefined;
-  hostKey.value = '';
-  hostKey.disabled = false;
-  signIn.querySelector('button').disabled = false;
-  signIn.hidden = false;
   signOut.hidden = true;
   dashboard.hidden = true;
   reset.disabled = false;
@@ -58,7 +56,7 @@ function render(state) {
       chat = chatBox(inbox, item.guest + " · " + item.company, "Reply as café host", async text => {
         const result = await fetch(path, {
           method: "POST", signal: session.controller.signal,
-          headers: { "X-Cafe-Host": "Bearer " + session.key, "Content-Type": "application/json" },
+          headers: { "X-Cafe-Host": session.auth, "Content-Type": "application/json" },
           body: JSON.stringify({ text }),
         });
         if (!result.ok) throw new Error("Reply failed. Check the guest is still here.");
@@ -120,7 +118,7 @@ async function update(action) {
   current.action = undefined;
   if (action) disableActions(true);
   const options = {
-    headers: { "X-Cafe-Host": `Bearer ${current.key}` },
+    headers: { "X-Cafe-Host": current.auth },
     cache: 'no-store',
     signal: current.controller.signal,
   };
@@ -129,7 +127,7 @@ async function update(action) {
       const result = await fetch(action, { ...options, method: 'POST' });
       if (session !== current) return;
       if (result.status === 401 || result.status === 403) {
-        logOut('Sign in again to manage the café.');
+        logOut('Reopen the host desk to manage the café.');
         return;
       }
       if (!result.ok) throw new Error();
@@ -138,8 +136,7 @@ async function update(action) {
     const result = await fetch('/api/admin', options);
     if (session !== current) return;
     if (result.status === 401 || result.status === 403) {
-      logOut('The host key was rejected.');
-      hostKey.focus();
+      logOut('Open the private host link from deployment or use localhost on the host computer.');
       return;
     }
     if (!result.ok) throw new Error();
@@ -148,10 +145,8 @@ async function update(action) {
     render(state);
     connection.hidden = true;
     if (dashboard.hidden) {
-      signIn.hidden = true;
-      signOut.hidden = false;
+      signOut.hidden = current.auth === "local";
       dashboard.hidden = false;
-      signOut.focus();
     }
   } catch {
     if (session !== current) return;
@@ -170,23 +165,12 @@ async function update(action) {
   }
 }
 
-signIn.addEventListener('submit', event => {
-  event.preventDefault();
-  if (session) return;
-  session = { key: hostKey.value, controller: new AbortController(), busy: false };
-  hostKey.value = '';
-  hostKey.disabled = true;
-  signIn.querySelector('button').disabled = true;
-  showMessage('');
-  update();
-});
-
 reset.addEventListener('click', () => {
   if (window.confirm('Reset the café and remove all guests?')) update('/api/reset');
 });
 signOut.addEventListener('click', () => {
-  logOut();
-  hostKey.focus();
+  logOut('Signed out. Reopen the private host link to return.');
 });
 window.addEventListener('pagehide', () => logOut());
+update();
 setInterval(() => update(), 1000);

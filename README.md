@@ -49,7 +49,7 @@ The [café server](cafe.py) coordinates the conversation. Each twin gets its own
 | --- | --- | --- |
 | **Daytona** | Each guest gets an isolated sandbox that executes the Python client for their twin. The café schedules deletion when the session ends. | Join on two phones and compare sandbox IDs at the [host desk](#host-desk). See [sandbox provisioning and execution](agents.py). |
 | **Qwen Cloud** | Qwen Plus generates four alternating messages and two independent evaluations per guest pair. The second evaluation can also produce a project brief with a shared interest, suggested project and first step. | Compare the two phones after the exchange. See [prompts and response validation](agents.py). |
-| **Nosana** | With a Nosana-hosted ComfyUI endpoint configured, the café sends a 32×32 reference for GPU rendering. Guests preview the result before joining or use a built-in sprite. | [Try the sample avatar](#generate-a-pixel-avatar) or inspect the [client](nosana/avatar.py) and [workflow](nosana/avatar.json). |
+| **Nosana** | With a Nosana-hosted ComfyUI endpoint configured, the café sends a 32×32 reference for GPU rendering. Guests preview the result before joining or use a built-in sprite. | [Try the sample avatar](#generate-a-cartoon-avatar) or inspect the [client](nosana/avatar.py) and [workflow](nosana/avatar.json). |
 | **Alook** | After matching, guests can separately approve sharing an optional brief. One guest copies it, opens Alook and pastes it into the shared channel. Everyone in that channel can read it. The café never posts automatically. | Check **Continue on Alook**, then **Approve sharing** on both phones to unlock **Copy brief** and **Open Alook**. See [handoff controls](web/join.js) and [approval tests](test_cafe.py). |
 
 ## Demo limits
@@ -63,17 +63,16 @@ Use Python 3.11+ and uv. Set DAYTONA_API_KEY in daytona/.env and DASHSCOPE_API_K
 ```sh
 uv venv
 uv pip install -r requirements.txt
-test -f .env || (umask 077; printf 'CAFE_RESET_KEY=%s\n' "$(openssl rand -hex 32)" > .env)
 CAFE_LOCATION="By the projector" .venv/bin/python -m uvicorn cafe:app --host 0.0.0.0 --port 8137 --no-access-log --no-proxy-headers
 ```
 
 Open http://YOUR-LAN-IP:8137 on the projector. The QR uses the page origin unless CAFE_URL overrides it. On macOS try `ipconfig getifaddr en0`. Update CAFE_URL after changing networks. Use one server process. Restarting clears the room.
 
-## Generate a pixel avatar
+## Generate a cartoon avatar
 
 Set COMFYUI_URL in nosana/.env to the private ComfyUI endpoint running the checkpoint in nosana/avatar.json. Restart the server after changing it. Built-in sprites always work without this setting.
 
-Open /join, choose a male or female style and expand **Make a pixel avatar**. Try the synthetic sample first. Opt in and tap **Take selfie** to request the front camera on a phone. If the browser opens a file picker, choose a centered, close-up portrait. The browser prepares a 32×32 reference locally and previews it on every outfit. Switching styles keeps your chosen head. Review it before selecting **Send to Nosana & generate**. Select **Use avatar**, then **Enter Café** to publish the generated head. Preview tokens expire after five minutes and work once. Reset clears unused previews.
+Open /join, choose a male or female style and expand **Make a cartoon avatar**. Try the synthetic sample first. Opt in and tap **Take selfie** to request the front camera on a phone. If the browser opens a file picker, choose a centered, close-up portrait. The browser prepares a 32×32 reference locally and previews it on every outfit. Switching styles keeps your chosen head. Review it before selecting **Send to Nosana & generate**. Select **Use avatar**, then **Enter Café** to publish the generated head. Preview tokens expire after five minutes and work once. Reset clears unused previews.
 
 The original file stays on the device. The pixel reference may identify you. LAN HTTP is unencrypted, and Nosana retention is unverified. Use synthetic samples until retention and transport are suitable. ComfyUI receives a temporary reference and produces a preview. The café stores only the resulting head in memory. Canceling a request does not recall a reference already sent.
 
@@ -89,14 +88,9 @@ The four hosts share one extra Daytona sandbox. The first coffee chat starts it.
 
 ## Host desk
 
-On the host Mac, open http://127.0.0.1:8137/admin privately. Copy the host key from the project root and paste it into the sign-in form.
+On the host Mac, open http://127.0.0.1:8137/admin. No password is required. Anyone using this computer can manage the café.
 
-```sh
-. ./.env
-printf %s "$CAFE_RESET_KEY" | pbcopy
-```
-
-Clear the clipboard with `pbcopy < /dev/null` afterward. Sign out when finished. Management requests require the host key and either loopback access or HTTPS. Guests cannot access host controls over plain LAN HTTP.
+For Daytona, open the private host link printed by `deploy_demo.py`. Keep the link and deployment output private. Anyone with the link can read host messages, remove guests, and reset the room. Reopen the original link after refreshing or signing out. Share only the guest URL.
 
 - **Remove guest** revokes one session and schedules its sandbox for deletion. An interrupted partner becomes available again. Other conversations continue. A removed guest can register again.
 - **Reset café** revokes all sessions and schedules all guest sandboxes for deletion. Wait for pending cleanup to finish before stopping the server.

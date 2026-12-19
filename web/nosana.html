@@ -10,7 +10,7 @@ h1 { margin-bottom: 14px }
 section { display: flex; gap: 4%; margin: 26px 0 18px }
 figure { width: 48%; margin: 0 }
 canvas, #preview { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border: 3px solid var(--dark); box-shadow: 4px 4px var(--dark); background: var(--card) }
-img { width: 100%; image-rendering: pixelated }
+img { width: 100% }
 figcaption { margin-top: 15px; font: bold 16px var(--pixel) }
 button, a { color: var(--ink); background: var(--gold); border: 2px solid; padding: 12px 18px; font-weight: bold; border-radius: 6px; display: inline-block }
 button:hover { background: #ffdfaa }
@@ -24,7 +24,7 @@ small { display: block; color: var(--muted); line-height: 1.6; margin: 12px auto
 <p>Try the sample portrait or choose a synthetic face.</p>
 <section>
 <figure><canvas width="512" height="512" aria-label="Input portrait"></canvas><figcaption id="caption">Sample face</figcaption></figure>
-<figure><div id="preview"><span id="placeholder">No result yet</span><img hidden alt="Generated pixel avatar"></div><figcaption>Pixel avatar</figcaption></figure>
+<figure><div id="preview"><span id="placeholder">No result yet</span><img hidden alt="Generated cartoon avatar"></div><figcaption>Cartoon avatar</figcaption></figure>
 </section>
 <input type="file" aria-label="Choose a synthetic portrait" accept="image/jpeg,image/png,image/webp">
 <button id="reset" hidden>Use sample</button>
